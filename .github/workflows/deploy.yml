@@ -29,13 +29,13 @@ jobs:
           bash .github/scripts/sync-cnb.sh
       - name: Trigger CNB production build
         env:
-          CNB_API_TOKEN: ${{ secrets.CNB_API_TOKEN }}
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
         run: |
           set -euo pipefail
           payload=$(jq -cn --arg sha "$GITHUB_SHA" '{event:"api_trigger_deploy",branch:"v3",env:{EXPECTED_SHA:$sha}}')
           response=$(curl --fail-with-body --silent --show-error \
             --url "https://api.cnb.cool/$CNB_REPOSITORY_SLUG/-/build/start" \
-            --header "Authorization: ${CNB_API_TOKEN:?}" \
+            --header "Authorization: Bearer ${CNB_TOKEN:?}" \
             --header 'Content-Type: application/json' --data "$payload")
           jq -e 'if .success == true and (.sn | type == "string" and length > 0)
             then {sn, buildLogUrl} else error("CNB did not accept the build") end' <<< "$response"

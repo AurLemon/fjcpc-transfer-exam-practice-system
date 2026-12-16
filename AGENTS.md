@@ -53,4 +53,4 @@
 
 ## CNB 发布
 
-v3 推送仅同步到 CNB。GitHub Actions 的 Deploy 手动运行时先同步再触发生产，或在 CNB v3 手动发布。配置变量 CNB_REPOSITORY_SLUG 与 Secret CNB_TOKEN（仅目标仓库代码读写和触发构建）。分离授权时另设 CNB_API_TOKEN 负责构建。SSH 配置按 .cnb/examples 模板存入 CNB 私有配置仓库。构建使用 Dockerfile.dist，生产只运行 Node 与 Nginx。发布前检查 TypeORM 迁移对旧实例的兼容性。
+v3 推送仅同步到 CNB。GitHub Actions 的 Deploy 手动运行时先同步再触发生产，或在 CNB v3 手动发布。配置变量 CNB_REPOSITORY_SLUG 与 Secret CNB_TOKEN（仅目标仓库代码读写和触发构建）。同步与触发均使用 CNB_TOKEN。SSH 配置按 .cnb/examples 模板存入 CNB 私有配置仓库。构建使用 Dockerfile.dist，生产只运行 Node 与 Nginx。发布前检查 TypeORM 迁移对旧实例的兼容性。
