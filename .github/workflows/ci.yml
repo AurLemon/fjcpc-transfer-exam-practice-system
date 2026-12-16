@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Activate pnpm
+        run: corepack prepare pnpm@11.24.0 --activate
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend and backend
+        run: pnpm build
+
+  sync:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v3'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cnb-v3-sync
+      cancel-in-progress: false
+    env:
+      CNB_REPOSITORY_SLUG: ${{ vars.CNB_REPOSITORY_SLUG }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: v3
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sync v3 to CNB
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .github/scripts/sync-cnb.sh

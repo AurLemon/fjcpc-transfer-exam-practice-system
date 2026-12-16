@@ -1,7 +1,5 @@
 name: Deploy
 on:
-  push:
-    branches: [v3]
   workflow_dispatch:
 
 permissions:
@@ -27,16 +25,9 @@ jobs:
         env:
           CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
         run: |
-          if [[ $GITHUB_EVENT_NAME == push && -z $CNB_TOKEN ]]; then
-            echo '::warning::CNB_TOKEN missing, skipped mirror sync'
-            exit 0
-          fi
-          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
-            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           bash .github/scripts/sync-cnb.sh
       - name: Trigger CNB production build
-        if: github.event_name == 'workflow_dispatch'
         env:
           CNB_API_TOKEN: ${{ secrets.CNB_API_TOKEN || secrets.CNB_TOKEN }}
         run: |
