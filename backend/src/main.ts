@@ -13,6 +13,11 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api');
 
-  await app.listen(config().port);
+  const { port } = config();
+  if (process.env.HOST) {
+    await app.listen(port, process.env.HOST);
+  } else {
+    await app.listen(port);
+  }
 }
 bootstrap();

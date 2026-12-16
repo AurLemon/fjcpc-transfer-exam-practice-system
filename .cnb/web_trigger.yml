@@ -1,0 +1,9 @@
+branch:
+  - reg: ^v3$
+    buttons:
+      - name: 部署生产环境
+        description: 在 CNB 构建 v3 并部署到上海
+        event: web_trigger_deploy
+        groupName: 生产发布
+        permissions:
+          roles: [owner, master]

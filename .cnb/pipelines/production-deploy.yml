@@ -1,0 +1,25 @@
+v3:
+  web_trigger_deploy:
+    - &production_deploy
+      name: 构建并部署 FJCPC
+      services: [docker]
+      runner:
+        cpus: 4
+      docker:
+        image: docker:27-cli
+      imports:
+        - https://cnb.cool/HydCraft/hydcraft-secrets/-/blob/main/fjcpc-teps-deploy.yml
+      stages:
+        - name: Build Linux artifact
+          script: |
+            set -eu
+            test "${EXPECTED_SHA:-$CNB_COMMIT}" = "$CNB_COMMIT"
+            docker buildx build --platform linux/amd64 -f deploy/Dockerfile.dist --output type=local,dest=deploy-artifact .
+        - name: Publish release
+          script: |
+            set -eu
+            apk add --no-cache openssh-client rsync bash
+            bash .cnb/scripts/deploy-production.sh
+  api_trigger_deploy:
+    - <<: *production_deploy
+      name: API 部署 FJCPC

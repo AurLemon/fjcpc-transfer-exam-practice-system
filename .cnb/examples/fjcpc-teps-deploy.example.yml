@@ -1,0 +1,9 @@
+# HydCraft/hydcraft-secrets/main/fjcpc-teps-deploy.yml
+allow_slugs: [HydCraft/fjcpc-teps]
+allow_events: [web_trigger_deploy, api_trigger_deploy]
+allow_branches: [v3]
+BACKEND_DEPLOY_HOST: your-server.example.com
+BACKEND_DEPLOY_SSH_PORT: '233'
+BACKEND_DEPLOY_USER: deploy
+BACKEND_DEPLOY_SSH_PRIVATE_KEY: |-
+  REPLACE_IN_PRIVATE_KEYSTORE_ONLY
