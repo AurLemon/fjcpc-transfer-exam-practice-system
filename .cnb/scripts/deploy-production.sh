@@ -46,7 +46,8 @@ app=fjcpc-teps
 release="${CNB_COMMIT:?}-${CNB_BUILD_ID:?}"
 [[ "$release" =~ ^[0-9a-f]{7,64}-[a-zA-Z0-9_-]{1,90}$ ]] || exit 2
 remote=/opt/deploy/bin/deploy
-root="/www/wwwroot/$app"
+root=$(ssh deploy-host "$remote root $app")
+[[ $root == "/srv/apps/$app" || $root == "/www/wwwroot/$app" ]] || exit 1
 ssh deploy-host "$remote prepare $app $release"
 # Reuse identical files locally without hard-linking writable release data.
 echo 'Uploading release'
